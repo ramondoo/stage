@@ -1,0 +1,27 @@
+# 构建产物
+build/
+build-*/
+out/
+cmake-build-*/
+
+# 安装/编译中间件
+*.o
+*.obj
+*.a
+*.lib
+*.exe
+*.pdb
+*.ilk
+*.dSYM/
+CMakeCache.txt
+CMakeFiles/
+CTestTestfile.cmake
+cmake_install.cmake
+*.vcxproj*
+*.sln
+.vs/
+
+# 编辑器 / 系统
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,11 @@
+# af_stage 的 CMake 包配置：让 `find_package(af_stage CONFIG REQUIRED)` 直接可用。
+# 由 CMakeLists.txt 里的 configure_package_config_file() 生成到构建目录后安装。
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+# af_stage 的 PUBLIC 依赖是 Threads::Threads，使用方必须先把它找出来
+find_dependency(Threads)
+
+include("${CMAKE_CURRENT_LIST_DIR}/af_stageTargets.cmake")
+
+check_required_components(af_stage)
