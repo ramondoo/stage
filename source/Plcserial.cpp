@@ -521,9 +521,16 @@ int PLCSerial::MoveMotorRelative(int distance, int motorIndex)
         return -3;
     }
 
+    // 串口是否已打开：Windows 用 handle_，POSIX 用 fd_（不能混用，否则 MSVC 下编译不过）
+#if defined(_WIN32)
+    if (handle_ == nullptr) {
+        return -4;
+    }
+#else
     if (fd_ < 0) {
         return -4;
     }
+#endif
 
     const int triggerB = (distance > 0) ? 0 : 1;
 

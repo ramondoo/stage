@@ -37,6 +37,10 @@
 #   -DAF_BUILD_TESTS=ON|OFF      是否构建 test/ 下的 3 个测试（默认 ON）
 #   -DAF_ENABLE_WARNINGS=ON|OFF  是否加 -Wall -Wextra -Wpedantic（默认 ON）
 #   -DAF_STAGE_DIR=<path>        源码目录，仅在用法二/三且自动探测失败时需要
+#
+# 编码：本模块源码是 UTF-8（无 BOM）且含中文注释/中文字符串字面量。
+#       MSVC 默认按系统代码页（如 936/GBK）解析，会报 C4819 并把中文字面量
+#       解析成 "常量中有换行符"(C2001)，因此下面给 MSVC 显式加了 /utf-8。
 ################################################################################
 
 cmake_minimum_required(VERSION 3.16)
@@ -90,10 +94,11 @@ if(NOT COMMAND af_enable_warnings)
 endif()
 
 if(NOT COMMAND af_enable_test_asserts)
-    # 测试里的 assert 在 Release(NDEBUG) 下会被移除，这里显式恢复
+    # 测试里的 assert 在 Release(NDEBUG) 下会被移除，这里显式恢复；
+    # 同时给 MSVC 加 /utf-8：测试源码同样含中文注释/字面量。
     function(af_enable_test_asserts target)
         if(MSVC)
-            target_compile_options(${target} PRIVATE /UNDEBUG)
+            target_compile_options(${target} PRIVATE /UNDEBUG /utf-8)
         else()
             target_compile_options(${target} PRIVATE -UNDEBUG)
         endif()
@@ -111,6 +116,9 @@ file(GLOB AF_STAGE_SOURCES CONFIGURE_DEPENDS
 if(NOT TARGET af_stage)
     add_library(af_stage STATIC ${AF_STAGE_SOURCES})
     af_enable_warnings(af_stage)
+    # 源码是 UTF-8：MSVC 必须按 UTF-8 解析，否则 GBK 代码页下 C4819 + C2001
+    # （用生成器表达式，非 MSVC 编译器上展开为空，不影响 gcc/clang）
+    target_compile_options(af_stage PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
     target_include_directories(af_stage
         PUBLIC  "${AF_STAGE_DIR}/include"
         PRIVATE "${AF_STAGE_DIR}/source")
